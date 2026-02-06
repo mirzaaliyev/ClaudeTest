@@ -22,31 +22,86 @@
       color: #e0e0e0;
     }
 
-    #toggle-btn {
-      padding: 12px 24px;
-      font-size: 16px;
+    .mode-selector {
+      display: flex;
+      gap: 8px;
       border: 2px solid currentColor;
       border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mode-selector button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
       cursor: pointer;
       background: transparent;
       color: inherit;
       transition: background-color 0.3s, color 0.3s;
     }
 
-    #toggle-btn:hover {
+    .mode-selector button:hover {
       opacity: 0.8;
+    }
+
+    .mode-selector button.active {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    body.dark .mode-selector button.active {
+      background-color: #e0e0e0;
+      color: #1a1a2e;
     }
   </style>
 </head>
 <body>
-  <button id="toggle-btn">Switch to Dark Mode</button>
+  <div class="mode-selector">
+    <button id="btn-auto" class="active">Auto</button>
+    <button id="btn-light">Light</button>
+    <button id="btn-dark">Dark</button>
+  </div>
   <script>
-    const btn = document.getElementById('toggle-btn');
-    btn.addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      btn.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    const btnAuto = document.getElementById('btn-auto');
+    const btnLight = document.getElementById('btn-light');
+    const btnDark = document.getElementById('btn-dark');
+    const buttons = [btnAuto, btnLight, btnDark];
+
+    function applyMode(mode) {
+      if (mode === 'auto') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.body.classList.toggle('dark', prefersDark);
+      } else if (mode === 'dark') {
+        document.body.classList.add('dark');
+      } else {
+        document.body.classList.remove('dark');
+      }
+
+      buttons.forEach(b => b.classList.remove('active'));
+      if (mode === 'auto') btnAuto.classList.add('active');
+      else if (mode === 'light') btnLight.classList.add('active');
+      else btnDark.classList.add('active');
+    }
+
+    function setMode(mode) {
+      localStorage.setItem('theme', mode);
+      applyMode(mode);
+    }
+
+    btnAuto.addEventListener('click', () => setMode('auto'));
+    btnLight.addEventListener('click', () => setMode('light'));
+    btnDark.addEventListener('click', () => setMode('dark'));
+
+    // React to system theme changes when in auto mode
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (localStorage.getItem('theme') === 'auto') {
+        applyMode('auto');
+      }
     });
+
+    // Initialize from saved preference
+    const saved = localStorage.getItem('theme') || 'auto';
+    applyMode(saved);
   </script>
 </body>
 </html>
